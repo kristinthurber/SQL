@@ -1,0 +1,113 @@
+--Show Customers (their full names, customer ID, and country) who are not in the US.
+SELECT customers.FirstName, customers.LastName, customers.CustomerId, customers.Country
+FROM customers
+WHERE customers.Country != "USA";
+
+--How many customers are in each country?
+SELECT customers.Country, COUNT(customers.CustomerId) AS Total_Customers
+FROM customers
+GROUP BY customers.Country
+ORDER BY customers.Country asc;
+
+--Show only the Customers from Brazil.
+SELECT customers.FirstName, customers.LastName, customers.CustomerId, customers.Country
+FROM customers
+WHERE customers.Country LIKE "Brazil";
+
+--Find the Invoices of customers who are from Brazil. The resulting table should show the customer's full name, Invoice ID, Date of the invoice, and billing country.
+SELECT customers.FirstName, customers.LastName, invoices.InvoiceId, invoices.InvoiceDate, invoices.BillingCountry
+FROM invoices
+JOIN customers
+ON invoices.CustomerId = customers.CustomerId
+WHERE invoices.BillingCountry LIKE "Brazil";
+
+--Show the Employees who are Sales Agents.
+SELECT employees.FirstName, employees.LastName, employees.Title
+FROM employees
+WHERE employees.Title LIKE "Sales Support Agent";
+
+--How many employees have each title?
+SELECT DISTINCT employees.Title, COUNT(employees.EmployeeId) AS Total_Employees
+FROM employees
+GROUP BY employees.Title
+ORDER BY employees.Title asc;
+
+--Find a unique/distinct list of billing countries from the Invoice table.
+SELECT DISTINCT invoices.BillingCountry
+FROM invoices
+ORDER BY invoices.BillingCountry asc;
+
+--Provide a query that shows the invoices associated with each sales agent. The resulting table should include the Sales Agent's full name.
+SELECT invoices.InvoiceId, CONCAT(employees.FirstName, ' ', employees.LastName) AS "Sales Agent"
+FROM invoices
+LEFT JOIN customers
+ON invoices.CustomerId = customers.CustomerId
+LEFT JOIN employees
+ON customers.SupportRepId = employees.EmployeeId
+ORDER BY employees.LastName;
+
+--Show the Invoice Total, Customer name, Country, and Sales Agent name for all invoices and customers.
+SELECT CONCAT(customers.FirstName, ' ', customers.LastName) AS Customer, invoices.Total, invoices.BillingCountry, CONCAT(employees.FirstName, ' ', employees.LastName) AS Sales_Agent
+FROM invoices
+FULL JOIN customers
+ON invoices.CustomerId = customers.CustomerId
+LEFT JOIN employees
+ON customers.SupportRepId = employees.EmployeeId
+ORDER BY customers.LastName;
+
+--How many Invoices were there in 2009?
+SELECT COUNT(invoices.InvoiceId) AS "2009_invoices"
+FROM invoices
+WHERE invoices.InvoiceDate LIKE "2009%";
+
+--What are the total sales for 2009?
+SELECT SUM(invoices.Total) AS "2009_invoice_total"
+FROM invoices
+WHERE invoices.InvoiceDate LIKE "2009%";
+
+--Write a query that includes the purchased track name with each invoice line ID.
+SELECT invoice_items.InvoiceLineId, tracks.Name
+FROM invoice_items
+LEFT JOIN tracks
+ON invoice_items.TrackId = tracks.TrackId;
+
+--Write a query that includes the purchased track name AND artist name with each invoice line ID.
+SELECT invoice_items.InvoiceLineId, tracks.Name, artists.Name
+FROM invoice_items
+LEFT JOIN tracks
+ON invoice_items.TrackId = tracks.TrackId
+LEFT JOIN albums
+ON tracks.AlbumId = albums.AlbumId
+LEFT JOIN artists
+ON albums.ArtistId = artists.ArtistId;
+
+--Provide a query that shows all the Tracks, and include the Album name, Media type, and Genre.
+SELECT tracks.Name AS Track_Name, albums.Title AS Album_Title, media_types.Name AS Media_Type, genres.Name AS Genre
+FROM tracks
+LEFT JOIN albums
+ON tracks.AlbumId = albums.AlbumId
+LEFT JOIN media_types
+ON tracks.MediaTypeId = media_types.MediaTypeId
+LEFT JOIN genres
+ON tracks.GenreId = genres.GenreId;
+
+--Show the total sales made by each sales support agent.
+SELECT CONCAT(employees.FirstName, ' ', employees.LastName) AS "Sales Rep", SUM(invoices.Total) AS "Total Sales"
+FROM invoices
+LEFT JOIN customers
+ON invoices.CustomerId = customers.CustomerId
+LEFT JOIN employees
+ON customers.SupportRepId = employees.EmployeeId
+GROUP BY employees.EmployeeId;
+
+--Which sales agent made the most dollars in sales in 2009?
+SELECT CONCAT(employees.FirstName, ' ', employees.LastName) AS "Sales Rep", SUM(invoices.Total) AS "Total Sales"
+FROM invoices
+LEFT JOIN customers
+ON invoices.CustomerId = customers.CustomerId
+LEFT JOIN employees
+ON customers.SupportRepId = employees.EmployeeId
+WHERE invoices.InvoiceDate LIKE "2009%"
+GROUP BY employees.EmployeeId
+ORDER BY SUM(invoices.Total) desc
+LIMIT 1;
